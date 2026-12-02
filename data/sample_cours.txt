@@ -1,0 +1,19 @@
+Chapitre 1 : Introduction au traitement automatique des langues
+
+Le traitement automatique des langues (TAL, ou NLP en anglais) est un domaine de l'intelligence artificielle qui permet aux ordinateurs de comprendre, d'analyser et de produire du langage humain. Ses applications courantes sont la traduction automatique, l'analyse de sentiments, les systèmes de questions-réponses et les assistants conversationnels.
+
+Pour traiter un texte, il faut d'abord le transformer en nombres. La tokenisation découpe le texte en unités appelées tokens, qui peuvent être des mots ou des morceaux de mots. Chaque token est ensuite représenté par un vecteur appelé embedding. Deux textes de sens proche ont des embeddings proches dans l'espace vectoriel. La similarité cosinus mesure cette proximité : elle vaut 1 quand deux vecteurs pointent dans la même direction.
+
+Chapitre 2 : Les grands modèles de langage
+
+Un grand modèle de langage (LLM) est un réseau de neurones de type Transformer entraîné à prédire le mot suivant sur d'énormes quantités de texte. Le mécanisme d'attention permet au modèle de pondérer l'importance de chaque mot du contexte. Les LLM génèrent des réponses fluides mais peuvent produire des hallucinations, c'est-à-dire des affirmations fausses énoncées avec assurance. Leur connaissance est figée à la date de leur entraînement.
+
+Chapitre 3 : La génération augmentée par récupération (RAG)
+
+Le RAG combine un moteur de recherche et un LLM pour réduire les hallucinations. Le pipeline comporte deux phases. Pendant l'indexation, les documents sont découpés en chunks, transformés en embeddings, puis stockés dans une base vectorielle comme FAISS. Pendant l'interrogation, la question est transformée en embedding, les k chunks les plus proches sont récupérés, puis insérés dans le prompt du LLM qui rédige la réponse à partir de ces passages uniquement.
+
+La taille des chunks est un compromis : des chunks trop petits perdent le contexte, des chunks trop grands diluent l'information. Un chevauchement entre chunks consécutifs évite de couper une idée en deux. Un score de similarité minimal permet de refuser les questions hors sujet.
+
+Chapitre 4 : Évaluation
+
+On évalue un système RAG sur deux plans : la qualité de la récupération (les bons passages sont-ils retrouvés ?) et la qualité de la génération (la réponse est-elle fidèle aux passages ?). Pour un résumé, on vérifie la fidélité, la concision et la clarté. Pour un quiz, on vérifie qu'il n'y a qu'une seule bonne réponse et que les distracteurs sont plausibles.

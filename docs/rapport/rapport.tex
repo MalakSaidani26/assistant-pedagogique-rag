@@ -1,0 +1,972 @@
+\documentclass[11pt,a4paper]{report}
+
+% ---------- Langue et polices ----------
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{french}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\setmonofont{Latin Modern Mono}[Scale=0.92]
+
+% ---------- Mise en page ----------
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage{setspace}
+\setstretch{1.12}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{xcolor}
+\definecolor{brand}{RGB}{31,78,121}
+\definecolor{accent}{RGB}{196,89,17}
+\definecolor{soft}{RGB}{242,246,250}
+
+% ---------- Tableaux, images, figures ----------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small,labelfont={bf,color=brand},format=hang}
+\captionsetup[subfigure]{font=footnotesize,labelfont=bf}
+\setkeys{Gin}{keepaspectratio}
+
+% ---------- Schémas ----------
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,backgrounds,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+
+% ---------- Code et encadrés ----------
+\usepackage{fancyvrb}
+\usepackage[most]{tcolorbox}
+\tcbset{
+  notebox/.style={enhanced,breakable,colback=soft,colframe=brand!60,
+    boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+    fonttitle=\bfseries\sffamily,coltitle=white,colbacktitle=brand}
+}
+
+% ---------- Titres ----------
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\color{brand}}
+  {\Large\chaptertitlename~\thechapter}{6pt}{\Huge}[\vspace{2pt}\titlerule]
+\titlespacing*{\chapter}{0pt}{0pt}{26pt}
+\titleformat{\section}{\normalfont\sffamily\Large\bfseries\color{brand}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\normalfont\sffamily\large\bfseries\color{brand!85!black}}{\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}{\normalfont\sffamily\normalsize\bfseries}{\thesubsubsection}{0.7em}{}
+
+% ---------- En-tête et pied de page ----------
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{brand}Assistant pédagogique RAG}
+\fancyhead[R]{\small\sffamily\color{gray}\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Liens ----------
+\usepackage[colorlinks=true,linkcolor=brand,urlcolor=brand,citecolor=brand,
+  pdftitle={Assistant pédagogique RAG},pdfauthor={Malak Saidani},
+  pdfsubject={Projet de traitement automatique du langage (NLP)},
+  bookmarksnumbered=true]{hyperref}
+
+% ---------- Raccourcis ----------
+% Guillemets français avec espaces insécables (polyglossia ne définit pas \og et \fg)
+\newcommand{\og}{«\nobreakspace\ignorespaces}
+\newcommand{\fg}{\unskip\nobreakspace»}
+\newcommand{\fichier}[1]{\texttt{#1}}
+\newcommand{\route}[1]{\texttt{#1}}
+% Capture en pleine largeur : \shot{numéro}{légende}
+\newcommand{\shot}[2]{%
+  \begin{figure}[H]\centering
+    \includegraphics[width=\textwidth]{img/capture_#1.png}
+    \caption{#2}\label{fig:cap#1}
+  \end{figure}}
+% Sous-figure pour la galerie de l'annexe
+\newcommand{\gal}[2]{%
+  \begin{subfigure}[t]{0.485\textwidth}\centering
+    \includegraphics[width=\linewidth]{img/capture_#1.png}
+    \caption{#2}\label{fig:cap#1}
+  \end{subfigure}}
+
+% Styles des schémas
+\tikzset{
+  box/.style={draw=brand,fill=brand!8,rounded corners=3pt,align=center,
+    minimum height=10mm,text width=2.5cm,font=\footnotesize,inner sep=3pt},
+  wide/.style={box,text width=6.4cm},
+  mod/.style={box,fill=accent!12,draw=accent},
+  store/.style={draw=brand,fill=gray!15,cylinder,shape border rotate=90,
+    aspect=0.25,align=center,minimum height=12mm,text width=2.2cm,
+    font=\footnotesize,inner sep=3pt},
+  dec/.style={draw=accent,fill=accent!12,diamond,aspect=2,align=center,
+    font=\footnotesize,inner sep=1pt},
+  arr/.style={-{Stealth[length=2.2mm]},thick,color=brand},
+  lab/.style={font=\scriptsize\itshape,color=accent!80!black}
+}
+
+\begin{document}
+
+% =====================================================================
+%  PAGE DE GARDE
+% =====================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.2cm}
+{\sffamily\large\color{brand}\textbf{Master DSSD}\\[2pt]
+Projet de traitement automatique du langage (NLP)\par}
+\vspace{0.6cm}
+{\sffamily ESEN\par}
+\vspace{2.2cm}
+\begin{tcolorbox}[enhanced,colback=soft,colframe=brand,boxrule=1pt,arc=3pt,
+  width=\textwidth,left=14pt,right=14pt,top=18pt,bottom=18pt]
+\centering
+{\sffamily\bfseries\fontsize{26}{32}\selectfont\color{brand}
+Assistant pédagogique intelligent\par}
+\vspace{6pt}
+{\sffamily\Large
+Résumés, quiz et chatbot de cours\\
+fondés sur le RAG, avec évaluation\par}
+\end{tcolorbox}
+\vspace{2.6cm}
+{\large Rapport de projet\par}
+\vspace{1.2cm}
+{\sffamily\textbf{Réalisé par}\par}
+\vspace{4pt}
+{\Large Malak Saidani\par}
+\vspace{1.2cm}
+{\sffamily\small
+\textbf{Code source du projet :}\\[4pt]
+\href{https://github.com/MalakSaidani26/assistant-pedagogique-rag}
+{\texttt{github.com/MalakSaidani26/assistant-pedagogique-rag}}\par}
+\vfill
+\rule{0.6\textwidth}{0.4pt}\\[8pt]
+{\sffamily\large Année universitaire 2026--2027\par}
+\vspace{0.8cm}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{page}{1}
+
+% =====================================================================
+%  RÉSUMÉ
+% =====================================================================
+\chapter*{Résumé}
+\addcontentsline{toc}{chapter}{Résumé}
+\markboth{Résumé}{Résumé}
+
+Ce rapport présente un assistant pédagogique qui aide un étudiant à réviser un cours au format PDF ou TXT. L'assistant remplit trois missions : il \textbf{répond aux questions} sur le cours en citant les pages utilisées, il \textbf{résume} le cours à trois niveaux (court, moyen, détaillé) et il \textbf{génère des quiz à choix multiples} avec correction automatique.
+
+Le système repose sur la technique du \textbf{RAG} (génération augmentée par la recherche). Le cours est découpé en morceaux, transformé en vecteurs et stocké dans une base FAISS. Pour chaque question, les passages les plus proches sont retrouvés, reclassés par un second modèle (le \emph{reranker}), puis donnés au modèle de langage \emph{Qwen2.5-3B-Instruct}, qui rédige la réponse en français. Si la question n'a aucun rapport avec le cours, l'assistant refuse de répondre au lieu d'inventer. Le tout est exposé par une API \textbf{FastAPI} et une interface \textbf{Gradio}, avec uniquement des modèles gratuits.
+
+L'assistant a été \textbf{évalué} de quatre façons : la qualité de la recherche (36 questions sur 5 cours), la qualité des résumés (ROUGE et taux de compression), la qualité des quiz (quatre taux) et une grille de notes de 1 à 5 pour les évaluateurs humains. Le \emph{reranker} améliore toutes les mesures de recherche : le Recall@5 passe de 59,9\,\% à 81,5\,\% et le MRR de 0,602 à 0,761. Les quiz sont bien formés dans 95,8\,\% des cas, mais seulement 61,6\,\% des questions passent la vérification automatique, ce qui confirme l'intérêt d'une relecture humaine.
+
+\medskip
+\noindent\textbf{Mots-clés :} traitement automatique du langage, RAG, FAISS, reranking, grand modèle de langage, résumé automatique, génération de quiz, évaluation, FastAPI, Gradio.
+
+% =====================================================================
+%  TABLES
+% =====================================================================
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =====================================================================
+%  1. INTRODUCTION
+% =====================================================================
+\chapter{Introduction}
+
+\section{Contexte}
+Pour réviser, un étudiant doit lire de longs documents : manuels, polycopiés, articles scientifiques. Il lui faut retrouver une définition, résumer un chapitre ou se tester avec des questions. Ces tâches prennent du temps. Les grands modèles de langage (LLM) savent répondre en langage naturel, mais ils ont deux défauts importants pour un usage scolaire : ils peuvent \textbf{inventer} des réponses fausses énoncées avec assurance (on parle d'\emph{hallucinations}) et leur connaissance est \textbf{figée} à la date de leur entraînement. Ils ne connaissent pas non plus le cours précis de l'étudiant.
+
+\section{Problématique}
+Comment construire un assistant qui répond \textbf{uniquement à partir du cours de l'étudiant}, qui cite ses sources, qui sait dire \og je ne sais pas \fg{} quand l'information est absente, et dont on peut \textbf{mesurer la qualité} de façon sérieuse ?
+
+\section{Objectifs}
+Le projet poursuit les objectifs suivants :
+\begin{enumerate}
+  \item charger un cours (PDF ou TXT) et l'indexer pour la recherche ;
+  \item répondre aux questions sur le cours avec un chatbot RAG qui cite les pages ;
+  \item produire des résumés à trois niveaux : court, moyen et détaillé ;
+  \item générer des quiz à choix multiples à trois niveaux de difficulté, avec correction ;
+  \item exposer ces fonctions par une API et une interface web simples à utiliser ;
+  \item \textbf{évaluer} l'assistant avec des mesures chiffrées et une évaluation qualitative.
+\end{enumerate}
+
+\section{Plan du rapport}
+Le chapitre~\ref{chap:besoins} décrit les besoins du projet. Le chapitre~\ref{chap:notions} rappelle les notions utiles. Le chapitre~\ref{chap:donnees} présente les cours utilisés. Le chapitre~\ref{chap:archi} décrit l'architecture. Le chapitre~\ref{chap:realisation} explique la réalisation. Le chapitre~\ref{chap:eval} est consacré à l'évaluation. Le chapitre~\ref{chap:demo} montre l'application en fonctionnement avec des captures d'écran. Enfin, le chapitre~\ref{chap:limites} discute des difficultés et des limites, avant la conclusion.
+
+% =====================================================================
+%  2. BESOINS
+% =====================================================================
+\chapter{Objectifs et besoins du projet}
+\label{chap:besoins}
+
+\section{Besoins fonctionnels}
+Le tableau~\ref{tab:besoins} résume ce que l'assistant doit faire et où le trouver dans ce rapport.
+
+\begin{table}[H]
+\centering\small
+\caption{Besoins fonctionnels et leur réalisation}\label{tab:besoins}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Besoin} & \textbf{Réalisation} & \textbf{Où le voir} \\
+\midrule
+Charger un cours & Envoi d'un PDF/TXT ou choix dans \fichier{data/cours/} ; lecture, nettoyage, découpage, indexation FAISS & Sections~\ref{sec:lecture} et~\ref{sec:index}, figures~\ref{fig:cap25},~\ref{fig:cap26} et~\ref{fig:cap01} \\
+Répondre aux questions & Chatbot RAG avec reranking, citation des pages, refus hors sujet & Section~\ref{sec:chatbot}, figures~\ref{fig:cap12},~\ref{fig:cap35},~\ref{fig:cap15} et~\ref{fig:cap41} \\
+Résumer le cours & Trois niveaux (court, moyen, détaillé) par la méthode Map-Reduce & Section~\ref{sec:resume}, figures~\ref{fig:cap03},~\ref{fig:cap04},~\ref{fig:cap38} et~\ref{fig:cap47} \\
+Générer des quiz & QCM facile, moyen, difficile, avec vérification et correction & Section~\ref{sec:quiz}, figures~\ref{fig:cap18},~\ref{fig:cap19},~\ref{fig:cap22} et~\ref{fig:cap49} \\
+Fournir une API & FastAPI : \route{/upload}, \route{/ask}, \route{/summary}, \route{/quiz}, \route{/status} & Section~\ref{sec:api}, figure~\ref{fig:cap24} \\
+Fournir une interface & Gradio, quatre onglets, branchée sur l'API & Section~\ref{sec:ui} \\
+Évaluer l'assistant & Mesures de recherche, ROUGE, taux de quiz, grille de notes & Chapitre~\ref{chap:eval} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Besoins non fonctionnels}
+\begin{itemize}
+  \item \textbf{Gratuité} : aucun service payant ni clé API ; tous les modèles sont ouverts.
+  \item \textbf{Français} : les réponses, résumés et quiz sont en français, même si le cours est en anglais.
+  \item \textbf{Fiabilité} : l'assistant cite ses sources et refuse de répondre hors sujet.
+  \item \textbf{Simplicité d'usage} : une interface web claire, utilisable sans programmer.
+  \item \textbf{Reproductibilité} : tout le code est dans un notebook unique, avec un fichier \fichier{requirements.txt} et un README.
+\end{itemize}
+
+\section{Livrables}
+Le projet livre : le notebook \fichier{Assistant\_pedagogique\_RAG.ipynb}, le dossier \fichier{data/} avec les cours, le fichier \fichier{requirements.txt}, le \fichier{README.md} et le présent rapport.
+
+% =====================================================================
+%  3. NOTIONS
+% =====================================================================
+\chapter{Notions de base}
+\label{chap:notions}
+
+\section{Embeddings et similarité cosinus}
+Un ordinateur ne comprend pas le texte directement. On le découpe en unités appelées \emph{tokens}, puis on représente un texte par un \textbf{vecteur} de nombres : c'est un \emph{embedding}. Deux textes de sens proche ont des vecteurs proches. La \textbf{similarité cosinus} mesure cette proximité : elle vaut 1 quand deux vecteurs pointent dans la même direction.
+
+\section{Grand modèle de langage (LLM)}
+Un LLM est un réseau de neurones de type \emph{Transformer}  entraîné à prédire le mot suivant sur d'énormes quantités de texte. Le mécanisme d'\textbf{attention} lui permet de donner plus ou moins d'importance à chaque mot du contexte. Les modèles comme BERT en sont des exemples célèbres.
+
+\section{RAG : génération augmentée par la recherche}
+Le RAG combine un moteur de recherche et un LLM. Le fonctionnement comporte deux phases :
+\begin{enumerate}
+  \item \textbf{Indexation} : les documents sont découpés en morceaux (\emph{chunks}), transformés en vecteurs et stockés dans une base vectorielle.
+  \item \textbf{Interrogation} : la question est transformée en vecteur, les morceaux les plus proches sont récupérés, puis insérés dans le \emph{prompt} du LLM, qui rédige la réponse à partir de ces passages.
+\end{enumerate}
+Le RAG réduit les hallucinations et permet de mettre à jour les connaissances en changeant simplement l'index, sans réentraîner le modèle.
+
+\section{FAISS et reranker}
+\textbf{FAISS} est une bibliothèque qui retrouve très vite les vecteurs les plus proches d'une requête. Le \textbf{reranker} est un second modèle plus précis : il lit ensemble la question et chaque passage candidat, puis leur donne un score de pertinence. On l'utilise pour reclasser les résultats de FAISS.
+
+\section{Mesures d'évaluation}
+Les mesures utilisées sont expliquées au chapitre~\ref{chap:eval} : Precision@K, Recall@K, MRR, nDCG@K pour la recherche, ROUGE pour les résumés, et quatre taux pour les quiz.
+
+% =====================================================================
+%  4. DONNÉES
+% =====================================================================
+\chapter{Données : les cours utilisés}
+\label{chap:donnees}
+
+\section{Corpus}
+Le corpus contient cinq documents PDF issus de sources ouvertes et un petit cours d'exemple au format TXT (tableau~\ref{tab:corpus}). Ils couvrent des niveaux et des styles différents : un manuel de plus de 300 pages, trois articles scientifiques et des notes de cours.
+
+\begin{table}[H]
+\centering\small
+\caption{Documents du corpus (dossier \fichier{data/cours/})}\label{tab:corpus}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}Xlrrr@{}}
+\toprule
+\textbf{Document} & \textbf{Source} & \textbf{Pages} & \textbf{Chunks} & \textbf{Mots} \\
+\midrule
+\emph{Introduction to Python Programming} & OpenStax & 397 & 664 & 89\,001 \\
+\emph{Attention Is All You Need} (Transformer) & arXiv & 15 & 41 & 6\,024 \\
+\emph{BERT} & arXiv & 16 & 65 & 9\,985 \\
+Notes de cours sur le clustering & MIT OCW & 8 & 19 & 2\,711 \\
+\emph{Retrieval-Augmented Generation} & arXiv & 19 & 65 & 9\,808 \\
+\fichier{sample\_cours.txt} (cours d'exemple) & fourni & 1 & 3 & 393 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Cours d'exemple}
+Le fichier \fichier{sample\_cours.txt} contient quatre courts chapitres en français : introduction au traitement automatique des langues, grands modèles de langage, RAG et évaluation. Il sert à tester rapidement l'assistant.
+
+% =====================================================================
+%  5. ARCHITECTURE
+% =====================================================================
+\chapter{Architecture et conception}
+\label{chap:archi}
+
+\section{Vue d'ensemble}
+L'étudiant utilise une page web (Gradio). Cette page appelle une API (FastAPI) qui contient le moteur de l'assistant : l'indexation, le chatbot RAG, les résumés et les quiz. Le moteur s'appuie sur trois modèles d'IA et une base vectorielle FAISS (figure~\ref{fig:archi}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[box,text width=4.2cm] (user) at (0,8.2) {\textbf{Étudiant}\\navigateur web};
+  \node[wide] (ui) at (0,6.7) {\textbf{Interface Gradio} (\texttt{/ui})\\Cours · Chatbot · Résumé · Quiz};
+  \node[wide] (api) at (0,5.1) {\textbf{API FastAPI}\\\texttt{/upload} \texttt{/ask} \texttt{/summary} \texttt{/quiz} \texttt{/status}};
+  \node[mod] (m1) at (-5.25,3.2) {Indexation\\PDF $\to$ vecteurs};
+  \node[mod] (m2) at (-1.75,3.2) {Chatbot RAG\\recherche + réponse};
+  \node[mod] (m3) at (1.75,3.2) {Résumés\\court · moyen · détaillé};
+  \node[mod] (m4) at (5.25,3.2) {Quiz QCM\\génération + contrôle};
+  \begin{scope}[on background layer]
+    \node[draw=accent,dashed,rounded corners=4pt,fit=(m1)(m2)(m3)(m4),
+      inner sep=7pt,label={[font=\scriptsize\itshape,color=accent!80!black]above left:Moteur de l'assistant (notebook)}] (engine) {};
+  \end{scope}
+  \node[store] (faiss) at (-5.25,0.6) {Base vectorielle\\FAISS};
+  \node[box] (emb) at (-1.75,0.6) {Embeddings\\MiniLM multilingue};
+  \node[box] (rer) at (1.75,0.6) {Reranker\\BGE-reranker-v2-m3};
+  \node[box] (llm) at (5.25,0.6) {LLM\\Qwen2.5-3B-Instruct};
+  \draw[arr] (user) -- (ui);
+  \draw[arr] (ui) -- node[lab,right]{requêtes HTTP} (api);
+  \draw[arr] (api) -- (engine.north |- api.south);
+  \draw[arr] (engine.south -| faiss) -- (faiss);
+  \draw[arr] (engine.south -| emb) -- (emb);
+  \draw[arr] (engine.south -| rer) -- (rer);
+  \draw[arr] (engine.south -| llm) -- (llm);
+\end{tikzpicture}
+\caption{Architecture générale de l'assistant}\label{fig:archi}
+\end{figure}
+
+\section{Le parcours d'une question}
+La figure~\ref{fig:pipeline} détaille les deux phases du RAG. La phase~1 est faite une seule fois, au chargement du cours. La phase~2 est répétée à chaque question.
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+  % Phase 1
+  \node[font=\small\bfseries\sffamily,color=brand,anchor=west] at (-1.25,5.3) {Phase 1 : préparer le cours (une seule fois)};
+  \node[box] (a1) at (0,4.1) {Cours\\PDF / TXT};
+  \node[box] (a2) at (2.9,4.1) {Extraction\\+ nettoyage};
+  \node[box] (a3) at (5.8,4.1) {Chunks\\200 mots\\(chevauchement 40)};
+  \node[box] (a4) at (8.7,4.1) {Embeddings\\(vecteurs de 384 dimensions)};
+  \node[store] (a5) at (11.6,4.1) {Index\\FAISS};
+  \foreach \i/\j in {a1/a2,a2/a3,a3/a4,a4/a5}{\draw[arr] (\i) -- (\j);}
+  % Phase 2, ligne 1
+  \node[font=\small\bfseries\sffamily,color=brand,anchor=west] at (-1.25,2.5) {Phase 2 : répondre à une question};
+  \node[box] (b1) at (0,1.4) {Question};
+  \node[box] (b2) at (2.9,1.4) {Embedding de la question};
+  \node[box] (b3) at (5.8,1.4) {FAISS :\\30 candidats};
+  \node[box] (b4) at (8.7,1.4) {Reranker :\\5 meilleurs};
+  \node[dec,text width=1.9cm] (b5) at (11.6,1.4) {Score assez élevé ?};
+  \node[box,text width=2.2cm,fill=red!8,draw=red!60!black] (c1) at (14.9,1.4) {Refus : \og Je ne trouve pas la réponse \fg};
+  \foreach \i/\j in {b1/b2,b2/b3,b3/b4,b4/b5}{\draw[arr] (\i) -- (\j);}
+  \draw[arr,dashed,color=gray] (a5.south) -- ++(0,-0.35) -| (b3.north);
+  \draw[arr] (b5.east) -- node[lab,above,pos=0.5]{non} (c1.west);
+  % Phase 2, ligne 2
+  \node[box] (c2) at (11.6,-0.9) {Prompt =\\question + passages};
+  \node[box] (c3) at (8.7,-0.9) {LLM\\Qwen2.5-3B};
+  \node[box,fill=green!8,draw=green!40!black] (c4) at (5.8,-0.9) {Réponse en français\\+ pages citées};
+  \draw[arr] (b5.south) -- node[lab,right]{oui} (c2.north);
+  \draw[arr] (c2) -- (c3);
+  \draw[arr] (c3) -- (c4);
+\end{tikzpicture}}
+\caption{Les deux phases du RAG : indexation puis interrogation}\label{fig:pipeline}
+\end{figure}
+
+\section{Résumés et quiz}
+Les résumés et les quiz utilisent les mêmes morceaux de cours que le chatbot, mais suivent leur propre chaîne de traitement (figure~\ref{fig:rq}).
+
+\begin{figure}[H]
+\centering
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+  \node[font=\small\bfseries\sffamily,color=brand,anchor=west] at (-1.3,2.2) {Résumé (Map-Reduce)};
+  \node[box] (r1) at (0,1.0) {Morceaux du cours};
+  \node[box] (r2) at (3.1,1.0) {Sélection répartie\\(6, 12 ou 20)};
+  \node[box] (r3) at (6.2,1.0) {Résumé de chaque morceau (Map)};
+  \node[box] (r4) at (9.3,1.0) {Synthèse finale (Reduce)};
+  \node[box,fill=green!8,draw=green!40!black] (r5) at (12.4,1.0) {Résumé court, moyen ou détaillé};
+  \foreach \i/\j in {r1/r2,r2/r3,r3/r4,r4/r5}{\draw[arr] (\i) -- (\j);}
+  \node[font=\small\bfseries\sffamily,color=brand,anchor=west] at (-1.3,-0.7) {Quiz (génération puis vérification)};
+  \node[box] (q1) at (0,-1.9) {Passages répartis dans le cours};
+  \node[box] (q2) at (3.1,-1.9) {LLM écrit des QCM (JSON)};
+  \node[box] (q3) at (6.2,-1.9) {Contrôle du format};
+  \node[box] (q4) at (9.3,-1.9) {Vérification par le LLM (OUI/NON)};
+  \node[box,fill=green!8,draw=green!40!black] (q5) at (12.4,-1.9) {Quiz validé (4 essais maximum)};
+  \foreach \i/\j in {q1/q2,q2/q3,q3/q4,q4/q5}{\draw[arr] (\i) -- (\j);}
+\end{tikzpicture}}
+\caption{Chaînes de traitement des résumés et des quiz}\label{fig:rq}
+\end{figure}
+
+\section{Choix techniques}
+Le tableau~\ref{tab:modeles} liste les modèles. Tous sont gratuits et téléchargeables sans clé API.
+
+\begin{table}[H]
+\centering\small
+\caption{Modèles et outils utilisés}\label{tab:modeles}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Rôle} & \textbf{Modèle / outil} & \textbf{Raison du choix} \\
+\midrule
+Embeddings & \fichier{paraphrase-multilingual-\allowbreak MiniLM-L12-v2}& Multilingue, léger, bon en français \\
+Reranker & \fichier{BAAI/bge-reranker-v2-m3} & Reclasse les passages, multilingue \\
+LLM & \fichier{Qwen/Qwen2.5-3B-Instruct}& Gratuit, sans clé, tient sur un GPU Colab \\
+Base vectorielle & FAISS, \fichier{IndexFlatIP} & Recherche exacte par similarité cosinus (vecteurs normalisés) \\
+Lecture des PDF & PyMuPDF (repli : pypdf) & Beaucoup plus rapide sur les gros PDF \\
+API & FastAPI + Uvicorn & Simple, documentation automatique (\route{/docs}) \\
+Interface & Gradio & Interface web rapide à construire \\
+Évaluation & \fichier{rouge-score}, NumPy, Pandas & Calcul des mesures et des tableaux \\
+Exécution & Google Colab (GPU) + tunnel Cloudflare & GPU gratuit et lien public temporaire \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Paramètres principaux}
+\begin{table}[H]
+\centering\small
+\caption{Paramètres de l'assistant}\label{tab:params}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Paramètre} & \textbf{Valeur} \\
+\midrule
+Taille d'un chunk / chevauchement & 200 mots / 40 mots \\
+Passages candidats avant reranking & 30 \\
+Passages gardés pour la réponse & 5 \\
+Longueur maximale du reranker & 512 tokens \\
+Seuil \og hors sujet \fg{} & Calculé pour chaque cours : meilleur score de 6 questions sans rapport $+$ 0,05, borné entre 0,15 et 0,40 \\
+Génération du LLM & Sans tirage aléatoire (\texttt{do\_sample=False}), 400 tokens maximum par défaut \\
+Résumé : morceaux utilisés (court / moyen / détaillé) & 6 / 12 / 20 \\
+Résumé : tokens de la synthèse finale & 220 / 500 / 900 \\
+Quiz : nombre de questions & 1 à 10, avec 4 essais maximum \\
+Taille maximale d'un cours envoyé & 20 Mo \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+%  6. RÉALISATION
+% =====================================================================
+\chapter{Réalisation}
+\label{chap:realisation}
+
+Tout le code est dans un seul notebook, organisé en étapes numérotées de 0 à 14. Ce chapitre explique chaque brique dans l'ordre.
+
+\section{Lecture et découpage du cours}\label{sec:lecture}
+\paragraph{Extraction.} Le texte est extrait page par page avec PyMuPDF (ou pypdf si PyMuPDF est absent). Pour un fichier TXT, le programme essaie plusieurs encodages (UTF-8, puis cp1252 pour les fichiers Windows).
+
+\paragraph{Nettoyage.} Les numéros de page isolés (\og 12 \fg{}, \og Page 3 \fg{}, \og 3 / 20 \fg{}) et les en-têtes ou pieds de page répétés sur au moins la moitié des pages sont supprimés. Ils polluent les morceaux et faussent la recherche.
+
+\paragraph{Découpage.} Le texte de chaque page est coupé en chunks de 200 mots avec 40 mots de chevauchement. Le chevauchement évite de couper une idée en deux. La taille est un compromis : trop petit, le chunk perd son contexte ; trop grand, l'information est diluée. Chaque chunk garde le \textbf{numéro de page} du PDF pour pouvoir citer ses sources.
+
+\section{Indexation (FAISS)}\label{sec:index}
+Chaque chunk est transformé en vecteur par le modèle d'embeddings (par lots, avec normalisation). Les vecteurs sont ajoutés à un index FAISS de type \texttt{IndexFlatIP} : comme les vecteurs sont normalisés, le produit scalaire est égal à la similarité cosinus. L'état de l'application (chunks, index, texte complet) est gardé en mémoire dans un dictionnaire. Après l'indexation, le seuil \og hors sujet \fg{} est calculé automatiquement.
+
+\section{Chatbot RAG}\label{sec:chatbot}
+La fonction \texttt{ask} suit cinq étapes.
+\begin{enumerate}
+  \item \textbf{Recherche} : FAISS renvoie les 30 chunks les plus proches de la question.
+  \item \textbf{Reranking} : le modèle \fichier{bge-reranker-v2-m3} note chaque couple (question, passage) et les 5 meilleurs sont gardés.
+  \item \textbf{Seuil hors sujet} : si le meilleur score de similarité avant reranking est inférieur au seuil, le LLM n'est pas appelé et l'assistant répond \og Je ne trouve pas la réponse dans le cours. \fg{}.
+  \item \textbf{Prompt} : le prompt contient le contexte (passages avec leur page), la question, et la consigne de répondre en français, de citer les pages, et de répondre \og Je ne sais pas \fg{} si le contexte ne contient aucune information utile. Le cours peut être en anglais : la réponse reste en français.
+  \item \textbf{Génération} : le LLM rédige la réponse. Si elle commence par \og Je ne sais pas \fg{}, l'assistant l'indique et affiche tout de même les passages les plus proches pour que l'étudiant comprenne pourquoi.
+\end{enumerate}
+Le seuil est \textbf{calculé pour chaque cours} : l'assistant pose six questions sans aucun rapport avec un cours (par exemple une recette de gâteau) et prend leur meilleur score comme \og bruit de fond \fg{}. Le seuil est placé juste au-dessus.
+
+\section{Résumés à trois niveaux}\label{sec:resume}
+\begin{itemize}
+  \item \textbf{Chemin rapide} : si le cours a au plus 8 chunks, ou si le niveau demandé est \emph{court}, un seul appel au LLM résume des extraits répartis dans tout le cours (début, milieu, fin).
+  \item \textbf{Map-Reduce} : sinon, on choisit au plus 12 (moyen) ou 20 (détaillé) chunks répartis sur tout le cours. Chacun est résumé (étape \emph{Map}), puis les résumés partiels sont fusionnés en un résumé final (étape \emph{Reduce}). Si les résumés partiels sont trop longs, ils sont d'abord regroupés par quatre.
+\end{itemize}
+Les consignes changent selon le niveau : 3 à 5 phrases pour \emph{court}, quelques paragraphes pour \emph{moyen}, un résumé structuré avec définitions et notions clés pour \emph{détaillé}. Un petit utilitaire termine le texte à la dernière phrase complète quand le modèle est coupé en plein milieu.
+
+\section{Génération de quiz}\label{sec:quiz}
+\begin{enumerate}
+  \item Le programme choisit des passages répartis sur tout le cours, en ignorant ceux de moins de 50 mots.
+  \item Le LLM reçoit une consigne stricte : écrire des QCM de niveau \emph{facile}, \emph{moyen} ou \emph{difficile}, avec exactement quatre choix A, B, C, D, une seule bonne réponse, une explication et la page, et répondre en \textbf{JSON} uniquement.
+  \item Le programme \textbf{contrôle le format} : JSON valide, clé \texttt{questions}, quatre choix A à D, bonne réponse parmi A, B, C, D.
+  \item Le LLM \textbf{relit chaque question} avec le passage et répond OUI ou NON à : \og la réponse est-elle justifiée par le passage, et aucun autre choix n'est-il correct ? \fg{}. Les questions refusées sont retirées.
+  \item Les doublons sont supprimés. Si le nombre de questions voulu n'est pas atteint, jusqu'à quatre essais sont faits. Le résultat indique le nombre de questions \textbf{demandées}, \textbf{refusées} et un éventuel avertissement.
+\end{enumerate}
+
+\section{API FastAPI}\label{sec:api}
+L'API (version 1.1) expose six routes (tableau~\ref{tab:routes}). Elle est documentée automatiquement par FastAPI à l'adresse \route{/docs} (figure~\ref{fig:cap24}).
+
+\begin{table}[H]
+\centering\small
+\caption{Routes de l'API}\label{tab:routes}
+\begin{tabularx}{\textwidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Route} & \textbf{Méthode} & \textbf{Rôle} \\
+\midrule
+\route{/} & GET & Vérifier que l'API fonctionne \\
+\route{/status} & GET & Cours chargé, nombre de chunks, valeur de K, seuil, état des résumés \\
+\route{/upload} & POST & Envoyer un PDF ou TXT (20 Mo maximum) et l'indexer \\
+\route{/ask} & POST & Poser une question sur le cours chargé \\
+\route{/summary} & GET / POST & Obtenir un résumé (\texttt{mode} : \texttt{court}, \texttt{moyen}, \texttt{detaille}) \\
+\route{/quiz} & POST & Générer un QCM (\texttt{level} : \texttt{facile}, \texttt{moyen}, \texttt{difficile} ; \texttt{number} : 1 à 10) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Résumés en arrière-plan.} Un résumé détaillé peut durer plusieurs minutes, alors que le tunnel Cloudflare coupe les requêtes au bout d'environ 100 secondes. La route \route{/summary} lance donc le calcul dans un \textbf{fil d'exécution séparé} et répond immédiatement avec le statut \texttt{en\_cours}. On la rappelle ensuite jusqu'à obtenir le statut \texttt{pret} (ou \texttt{erreur}). Les résumés déjà calculés sont gardés en mémoire.
+
+\section{Interface Gradio}\label{sec:ui}
+L'interface est montée sur le même serveur que l'API (\route{/ui}). Elle contient quatre onglets, qui appellent uniquement les routes de l'API :
+\begin{itemize}
+  \item \textbf{Cours} : envoyer un fichier ou choisir un cours de \fichier{data/cours/}, puis vérifier quel cours est chargé ;
+  \item \textbf{Chatbot} : poser une question ; la réponse et les sources (page et score) sont affichées ;
+  \item \textbf{Résumé} : choisir le niveau ; un message de progression s'affiche pendant le calcul ;
+  \item \textbf{Quiz} : choisir la difficulté et le nombre de questions, répondre, puis cliquer sur \emph{Corriger} pour voir le score et les explications.
+\end{itemize}
+
+\section{Déploiement sur Google Colab}
+Le serveur Uvicorn démarre sur le port 8000 dans un fil séparé. Comme Colab est une machine distante, l'adresse locale n'est pas accessible depuis le navigateur. Un \textbf{tunnel Cloudflare} (\texttt{cloudflared}) crée un lien public temporaire de la forme \texttt{https://xxxx.trycloudflare.com}, qui donne accès à \route{/ui} et \route{/docs}.
+
+% =====================================================================
+%  7. ÉVALUATION
+% =====================================================================
+\chapter{Évaluation de l'assistant}
+\label{chap:eval}
+
+Construire un assistant ne suffit pas : il faut savoir s'il est \textbf{bon}. Ce chapitre explique comment l'assistant a été évalué et ce que montrent les résultats. Tous les chiffres viennent de l'exécution du notebook (étape~10) sur Google Colab.
+
+\section{Démarche générale}
+L'évaluation répond à trois questions, plus une quatrième confiée à des humains (tableau~\ref{tab:demarche}).
+
+\begin{table}[H]
+\centering\small
+\caption{Les quatre volets de l'évaluation}\label{tab:demarche}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Volet} & \textbf{Question posée} & \textbf{Méthode} \\
+\midrule
+Recherche (RAG) & L'assistant retrouve-t-il les bonnes pages du cours ? & Precision@5, Recall@5, MRR, nDCG@5 sur 36 questions \\
+Résumés & Le résumé ressemble-t-il à un bon résumé écrit par un humain ? Est-il assez court ? & ROUGE-1, ROUGE-2, ROUGE-L et taux de compression \\
+Quiz & Les questions sont-elles bien formées, complètes, sans doublon, et acceptées par la vérification ? & Quatre taux calculés automatiquement \\
+Qualité perçue & Les résumés et les quiz sont-ils utiles à un étudiant ? & Grille de notes de 1 à 5 par des évaluateurs humains \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les cinq PDF et le cours d'exemple sont évalués \textbf{automatiquement}, l'un après l'autre. Pour chaque cours, le notebook charge le document, lance les mesures et range les résultats dans un fichier \fichier{evaluation\_resultats.json}.
+
+\section{Évaluation de la recherche}
+
+\subsection{Jeu de test}
+Pour mesurer la recherche, il faut savoir \textbf{où se trouve la bonne réponse}. Un jeu de test de \textbf{36 questions} a donc été écrit à la main sur les cinq PDF. Pour chaque question, les \textbf{pages attendues} ont été relevées dans le PDF (page~1 = première page du fichier). Par exemple, pour la question \og Quel est le rôle du jeton spécial [CLS] ? \fg{} sur l'article BERT, les pages attendues sont les pages 4 et 5. Le tableau~\ref{tab:jeutest} donne la répartition.
+
+\begin{table}[H]
+\centering\small
+\caption{Jeu de test de la recherche}\label{tab:jeutest}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Cours} & \textbf{Questions} \\
+\midrule
+Introduction to Python Programming (OpenStax) & 11 \\
+Attention Is All You Need (Transformer) & 6 \\
+BERT & 7 \\
+Clustering (MIT OCW) & 6 \\
+Retrieval-Augmented Generation & 6 \\
+\midrule
+\textbf{Total} & \textbf{36} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le fichier \fichier{sample\_cours.txt} n'a qu'une seule \og page \fg{} : il n'est donc pas utilisé pour cette mesure.
+
+\subsection{Les quatre mesures}
+Pour chaque question, on regarde les $K=5$ pages renvoyées (chaque page est comptée une seule fois, même si plusieurs chunks viennent de la même page). On note $T_K$ l'ensemble des pages trouvées et $A$ l'ensemble des pages attendues.
+
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[Precision@K] Part des pages trouvées qui sont pertinentes : $\displaystyle \mathrm{P@K}=\frac{|T_K\cap A|}{|T_K|}$.
+  \item[Recall@K] Part des pages attendues qui ont été retrouvées : $\displaystyle \mathrm{R@K}=\frac{|T_K\cap A|}{|A|}$.
+  \item[MRR] \emph{Mean Reciprocal Rank}. On prend $1/\text{rang}$ de la première page pertinente (1 si elle est en première position, 0,5 si elle est en deuxième, 0 si elle est absente), puis on fait la moyenne sur toutes les questions.
+  \item[nDCG@K] Comme la précision, mais une bonne page placée en haut compte davantage : chaque page pertinente au rang $i$ vaut $1/\log_2(i+1)$. Le total est divisé par le meilleur total possible, ce qui donne une valeur entre 0 et 1.
+\end{description}
+
+\begin{tcolorbox}[notebox,title=Comment lire la précision]
+Chaque question n'a que 1 à 3 pages attendues, mais on renvoie 5 pages. Même un système parfait ne peut donc pas obtenir une Precision@5 proche de 1 : avec une seule page attendue, le maximum est de 0,2. La précision sert surtout à \textbf{comparer deux méthodes}, pas à juger une valeur isolée.
+\end{tcolorbox}
+
+\subsection{Deux méthodes comparées}
+Deux versions de la recherche sont comparées : \textbf{FAISS seul} (les 5 chunks les plus proches) et \textbf{FAISS + reranker} (30 candidats reclassés, 5 gardés). Cette seconde version est celle utilisée par le chatbot.
+
+\subsection{Résultats}
+Les tableaux~\ref{tab:faiss} et~\ref{tab:rerank} donnent les résultats par cours.
+
+\begin{table}[H]
+\centering\small
+\caption{Recherche avec FAISS seul ($K=5$)}\label{tab:faiss}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Cours} & \textbf{Precision@5} & \textbf{Recall@5} & \textbf{MRR} & \textbf{nDCG@5} \\
+\midrule
+Python (OpenStax) & 0,185 & 0,545 & 0,412 & 0,398 \\
+Transformer & 0,278 & 0,667 & 0,667 & 0,646 \\
+BERT & 0,202 & 0,452 & 0,571 & 0,474 \\
+Clustering (MIT) & 0,236 & 0,583 & 0,722 & 0,589 \\
+RAG & 0,200 & 0,750 & 0,639 & 0,624 \\
+\midrule
+\textbf{Moyenne} & \textbf{0,220} & \textbf{0,599} & \textbf{0,602} & \textbf{0,546} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Recherche avec FAISS + reranker ($K=5$)}\label{tab:rerank}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Cours} & \textbf{Precision@5} & \textbf{Recall@5} & \textbf{MRR} & \textbf{nDCG@5} \\
+\midrule
+Python (OpenStax) & 0,245 & 0,636 & 0,636 & 0,588 \\
+Transformer & 0,361 & 0,833 & 0,833 & 0,833 \\
+BERT & 0,317 & 0,857 & 0,667 & 0,717 \\
+Clustering (MIT) & 0,458 & 1,000 & 1,000 & 0,966 \\
+RAG & 0,236 & 0,750 & 0,667 & 0,670 \\
+\midrule
+\textbf{Moyenne} & \textbf{0,323} & \textbf{0,815} & \textbf{0,761} & \textbf{0,755} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=15pt, width=0.92\textwidth, height=6.6cm,
+  ymin=0, ymax=1, enlarge x limits=0.16,
+  symbolic x coords={Precision,Recall,MRR,nDCG},
+  xtick=data, ymajorgrids, ylabel={Moyenne sur les 5 cours},
+  legend style={at={(0.5,-0.16)},anchor=north,legend columns=-1,draw=none},
+  nodes near coords,
+  every node near coord/.append style={font=\scriptsize,/pgf/number format/.cd,fixed,fixed zerofill,precision=2,use comma},
+  yticklabel style={/pgf/number format/.cd,fixed,fixed zerofill,precision=1,use comma},
+  tick label style={font=\small}]
+\addplot[fill=brand!35,draw=brand] coordinates {(Precision,0.220) (Recall,0.599) (MRR,0.602) (nDCG,0.546)};
+\addplot[fill=accent!70,draw=accent!80!black] coordinates {(Precision,0.323) (Recall,0.815) (MRR,0.761) (nDCG,0.755)};
+\legend{FAISS seul, FAISS + reranker}
+\end{axis}
+\end{tikzpicture}
+\caption{Effet du reranker sur les quatre mesures de recherche (moyennes)}\label{fig:rechmoy}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=11pt, width=0.95\textwidth, height=6.4cm,
+  ymin=0, ymax=1.1, enlarge x limits=0.12,
+  symbolic x coords={Python,Transformer,BERT,Clustering,RAG},
+  xtick=data, ymajorgrids, ylabel={Recall@5},
+  legend style={at={(0.5,-0.16)},anchor=north,legend columns=-1,draw=none},
+  nodes near coords,
+  every node near coord/.append style={font=\scriptsize,/pgf/number format/.cd,fixed,fixed zerofill,precision=2,use comma},
+  yticklabel style={/pgf/number format/.cd,fixed,fixed zerofill,precision=1,use comma},
+  tick label style={font=\small}]
+\addplot[fill=brand!35,draw=brand] coordinates {(Python,0.545) (Transformer,0.667) (BERT,0.452) (Clustering,0.583) (RAG,0.750)};
+\addplot[fill=accent!70,draw=accent!80!black] coordinates {(Python,0.636) (Transformer,0.833) (BERT,0.857) (Clustering,1.000) (RAG,0.750)};
+\legend{FAISS seul, FAISS + reranker}
+\end{axis}
+\end{tikzpicture}
+\caption{Recall@5 par cours, avec et sans reranker}\label{fig:rechcours}
+\end{figure}
+
+\subsection{Analyse}
+\begin{itemize}
+  \item Le reranker \textbf{améliore toutes les mesures en moyenne} : Recall@5 de 0,599 à 0,815 (soit $+21{,}6$ points), MRR de 0,602 à 0,761, nDCG@5 de 0,546 à 0,755 et Precision@5 de 0,220 à 0,323.
+  \item \textbf{Aucun cours n'est dégradé.} Le gain est le plus fort sur l'article BERT (Recall@5 de 0,452 à 0,857) et sur le cours de clustering (de 0,583 à 1,000). Sur l'article RAG, le Recall@5 reste à 0,750, mais le MRR et le nDCG progressent légèrement.
+  \item Le \textbf{manuel Python} est le plus difficile (Recall@5 de 0,636 avec reranker) : il fait 397 pages et contient beaucoup de passages qui se ressemblent (exercices, exemples de code, rappels).
+  \item Ces résultats justifient le choix de garder le reranker dans le chatbot, malgré un coût de calcul plus élevé.
+\end{itemize}
+
+\section{Évaluation des résumés}
+
+\subsection{Résumés de référence}
+Pour mesurer un résumé, il faut un résumé \og idéal \fg{} à lui comparer. Un \textbf{résumé de référence en français} a été rédigé pour chacun des six cours. Les résumés générés sont ensuite évalués au niveau \emph{moyen}.
+
+\subsection{Les mesures}
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[ROUGE-1] Part des mots en commun entre le résumé généré et la référence (mesure F1).
+  \item[ROUGE-2] Part des paires de mots consécutifs en commun.
+  \item[ROUGE-L] Plus longue suite de mots communs, dans l'ordre.
+  \item[Taux de compression] $\dfrac{\text{mots du résumé}}{\text{mots du cours}}$ : plus il est petit, plus le résumé est court par rapport au cours.
+\end{description}
+Le découpeur de mots par défaut de la bibliothèque \fichier{rouge-score} supprime les lettres accentuées (\og résumé \fg{} devient \og r sum \fg{}). Un petit découpeur a donc été écrit pour garder le français intact.
+
+\subsection{Résultats}
+\begin{table}[H]
+\centering\small
+\caption{Résumés de niveau moyen : ROUGE et compression}\label{tab:rouge}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Cours} & \textbf{ROUGE-1} & \textbf{ROUGE-2} & \textbf{ROUGE-L} & \textbf{Mots du résumé} & \textbf{Compression} \\
+\midrule
+Python (OpenStax) & 0,275 & 0,031 & 0,129 & 285 & 0,3\,\% \\
+Transformer & 0,301 & 0,053 & 0,147 & 134 & 2,2\,\% \\
+BERT & 0,379 & 0,034 & 0,155 & 235 & 2,4\,\% \\
+Clustering (MIT) & 0,396 & 0,099 & 0,181 & 274 & 10,1\,\% \\
+RAG & 0,292 & 0,027 & 0,128 & 272 & 2,8\,\% \\
+\fichier{sample\_cours.txt} & 0,626 & 0,347 & 0,491 & 300 & 76,3\,\% \\
+\midrule
+\textbf{Moyenne des 6 cours} & \textbf{0,378} & \textbf{0,098} & \textbf{0,205} & & \textbf{15,7\,\%} \\
+Moyenne des 5 PDF seuls\,$^{*}$ & 0,329 & 0,049 & 0,148 & & 3,6\,\% \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize $^{*}$ Calculée à partir des cinq premières lignes du tableau, sans le cours d'exemple.}
+\end{table}
+
+\subsection{Analyse}
+\begin{itemize}
+  \item Sur les cinq PDF, le ROUGE-1 se situe entre 0,275 et 0,396. C'est \textbf{normal} : ROUGE compare des \emph{mots}, pas le \emph{sens}. Deux bons résumés écrits avec des mots différents obtiennent un score modeste. Les scores servent surtout à \textbf{comparer deux versions} du système (par exemple \emph{court} contre \emph{moyen}).
+  \item Le ROUGE-2 est faible partout, car le modèle \textbf{reformule} au lieu de recopier : peu de paires de mots consécutifs sont identiques à la référence.
+  \item Le cours d'exemple a des scores très élevés (ROUGE-1 de 0,626), mais ce n'est pas un vrai succès : le texte ne compte que 393 mots et le résumé en fait 300 (compression de 76\,\%). Il reprend presque tout le texte. C'est pour cela que la moyenne des six cours est plus flatteuse que celle des cinq PDF.
+  \item Pour le manuel Python, le résumé (285 mots) ne représente que 0,3\,\% du cours et ne s'appuie que sur 12 morceaux choisis sur 664. Le score le plus bas de la série s'explique donc en partie par cette \textbf{couverture limitée}.
+\end{itemize}
+
+\section{Évaluation des quiz}
+
+\subsection{Les quatre taux}
+Pour chaque cours, un quiz de 5 questions de niveau \emph{moyen} est demandé. Le résultat de la génération contient les questions \textbf{acceptées} et le nombre de questions \textbf{refusées} par la vérification du LLM.
+
+\begin{description}[leftmargin=0pt,style=nextline]
+  \item[Taux de questions valides] Questions bien formées (question non vide, quatre choix A à D non vides et différents, bonne réponse A, B, C ou D) $/$ questions acceptées.
+  \item[Taux d'acceptation] $\dfrac{\text{acceptées}}{\text{acceptées}+\text{refusées}}$ : part des questions qui passent la vérification du LLM.
+  \item[Taux de génération complète] $\dfrac{\text{acceptées}}{\text{demandées}}$ : 100\,\% signifie que le quiz est complet.
+  \item[Taux de questions distinctes] Questions différentes $/$ questions acceptées : 100\,\% signifie qu'il n'y a aucun doublon.
+\end{description}
+
+\subsection{Résultats}
+\begin{table}[H]
+\centering\small
+\caption{Quiz de 5 questions de niveau moyen par cours}\label{tab:quiz}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Cours} & \textbf{Acceptées} & \textbf{Refusées} & \textbf{Valides} & \textbf{Acceptation} & \textbf{Complet} & \textbf{Distinctes} \\
+\midrule
+Python (OpenStax) & 5 & 0 & 100\,\% & 100\,\% & 100\,\% & 100\,\% \\
+Transformer & 4 & 5 & 100\,\% & 44,4\,\% & 80\,\% & 100\,\% \\
+BERT & 4 & 3 & 100\,\% & 57,1\,\% & 80\,\% & 100\,\% \\
+Clustering (MIT) & 4 & 3 & 75\,\% & 57,1\,\% & 80\,\% & 100\,\% \\
+RAG & 5 & 4 & 100\,\% & 55,6\,\% & 100\,\% & 100\,\% \\
+\fichier{sample\_cours.txt} & 5 & 4 & 100\,\% & 55,6\,\% & 100\,\% & 100\,\% \\
+\midrule
+\textbf{Moyenne} & & & \textbf{95,8\,\%} & \textbf{61,6\,\%} & \textbf{90\,\%} & \textbf{100\,\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Analyse}
+\begin{itemize}
+  \item Les quiz sont \textbf{presque toujours bien formés} (95,8\,\%) et \textbf{sans aucun doublon} (100\,\%). Une seule série contient une question mal formée (clustering, 75\,\%).
+  \item Le taux de génération complète est de 90\,\% : trois cours sur six n'ont obtenu que 4 questions sur 5 après les quatre essais permis.
+  \item Le taux d'acceptation moyen est de \textbf{61,6\,\%} : environ quatre questions sur dix sont refusées par la vérification. C'est un filtre utile, car il élimine des questions fausses ou ambiguës, mais il peut aussi rejeter de bonnes questions. Il est fait par le même petit modèle de 3 milliards de paramètres, qui n'est pas parfait.
+  \item Le taux d'acceptation le plus bas concerne l'article Transformer (44,4\,\%, soit 5 questions refusées pour 4 acceptées). À l'inverse, le manuel Python n'a eu aucune question refusée sur ce quiz.
+\end{itemize}
+En conclusion, une \textbf{relecture humaine reste conseillée} avant d'utiliser un quiz en classe.
+
+\section{Évaluation qualitative}
+
+\subsection{Grille de notes}
+Un enseignant ou un étudiant lit un résumé ou un quiz, puis note chaque critère de \textbf{1 à 5} (1 = très mauvais, 3 = moyen, 5 = excellent). Avec plusieurs évaluateurs, le notebook calcule la \textbf{moyenne par critère} puis une moyenne générale (étapes 10.4 et 10.5). Le tableau~\ref{tab:grille} donne les critères.
+
+\begin{table}[H]
+\centering\small
+\caption{Critères de l'évaluation qualitative (note de 1 à 5)}\label{tab:grille}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Résumé} & \textbf{Quiz} \\
+\midrule
+Fidélité au cours & Pertinence des questions \\
+Couverture des notions importantes & Exactitude des réponses \\
+Clarté et compréhension & Qualité des choix proposés \\
+Organisation et cohérence & Clarté des formulations \\
+Utilité pour la révision & Utilité des explications \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La grille est prévue pour le résumé de l'article BERT et le quiz de l'article RAG. Les notes d'évaluateurs humains n'ont pas encore été collectées : cette partie est donc présentée ici par sa \textbf{méthode}. L'analyse qui suit est celle de l'auteure, à partir des sorties du notebook et des captures d'écran.
+
+\subsection{Observations de l'auteure}
+\paragraph{Points positifs.}
+\begin{itemize}
+  \item Les réponses du chatbot sont \textbf{en français}, même quand le cours est en anglais, et elles \textbf{citent les passages sources} avec leur page et leur score (figures~\ref{fig:cap12} et~\ref{fig:cap35}).
+  \item L'assistant \textbf{refuse de répondre} quand l'information n'est pas dans le cours, au lieu d'inventer (figures~\ref{fig:cap15}et~\ref{fig:cap17}).
+  \item Les quiz sont \textbf{corrigés automatiquement} avec une explication pour chaque question (figures~\ref{fig:cap19} et~\ref{fig:cap32}).
+\end{itemize}
+\paragraph{Points faibles.}
+\begin{itemize}
+  \item Le résumé \emph{court} du manuel Python parle de sujets très ponctuels (taxes, taux de service, conversion de prix) tirés des \textbf{exercices}, car seuls quelques morceaux répartis dans le livre sont lus.
+  \item Une question de quiz acceptée pour le manuel Python (\og Quelle est la longueur minimale requise pour le champ de la bienvenue dans le format de sortie ? \fg{}) est \textbf{difficile à comprendre hors contexte}. La vérification automatique n'a pas vu ce défaut.
+  \item Dans un quiz sur l'article RAG, deux choix (\og supérieurs \fg{} et \og significativement supérieurs \fg{}) sont presque \textbf{identiques}, ce qui rend la question ambiguë.
+  \item Le résumé \emph{détaillé} se termine parfois par une phrase qui commente le résumé lui-même (\og Ce résumé conserve l'ordre et les titres importants\dots{} \fg{}).
+\end{itemize}
+
+\section{Synthèse de l'évaluation}
+\begin{table}[H]
+\centering\small
+\caption{Bilan de l'évaluation}\label{tab:bilan}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Fonction} & \textbf{Ce qui fonctionne bien} & \textbf{Ce qui reste à améliorer} \\
+\midrule
+Chatbot RAG & Recall@5 de 81,5\,\% et MRR de 0,761 avec reranker ; refus hors sujet ; sources citées & Precision@5 limitée (0,323) ; manuel de 397 pages plus difficile \\
+Résumés & ROUGE-1 de 0,28 à 0,40 sur les PDF ; trois niveaux de détail & Couverture partielle des longs cours ; ROUGE-2 faible \\
+Quiz & 95,8\,\% de questions bien formées ; aucun doublon & 38,4\,\% de questions refusées ; quelques questions ambiguës \\
+Évaluation humaine & Grille et calcul de moyennes prêts dans le notebook & Notes d'évaluateurs à collecter \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =====================================================================
+%  8. DÉMONSTRATION
+% =====================================================================
+\chapter{Démonstration de l'application}
+\label{chap:demo}
+
+Ce chapitre présente l'application en fonctionnement. Les captures ont été réalisées sur Google Colab, avec l'interface ouverte par le lien du tunnel Cloudflare.
+
+\section{Chargement d'un cours}
+L'onglet \emph{Cours} permet d'envoyer un fichier PDF ou TXT (figure~\ref{fig:cap25}) ou de choisir l'un des cours déjà présents dans \fichier{data/cours/} (figure~\ref{fig:cap26}). Après le chargement, l'interface indique le nombre de chunks créés et le seuil \og hors sujet \fg{} calculé pour ce cours (figure~\ref{fig:cap01}).
+
+\shot{25}{Onglet \og Cours \fg{} : zone d'envoi d'un fichier PDF ou TXT}
+\shot{26}{Onglet \og Cours \fg{} : liste des cinq PDF disponibles dans \fichier{data/cours}}
+\shot{01}{Chargement de \fichier{sample\_cours.txt} : 3 chunks créés et seuil \og hors sujet \fg{} calculé automatiquement}
+
+\section{Chatbot}
+La figure~\ref{fig:cap12} montre une question sur le cours d'exemple : la réponse est suivie des passages sources avec leur page et leur score. La figure~\ref{fig:cap35} montre la même chose sur l'article BERT. Quand la réponse n'est pas dans le cours chargé, l'assistant refuse de répondre (figures~\ref{fig:cap15} et~\ref{fig:cap41}).
+
+\shot{12}{Chatbot : la question \og c'est quoi NLP ? \fg{} reçoit une réponse suivie des passages sources (page et score)}
+\shot{35}{Chatbot : réponse sur BERT avec les passages sources de l'article}
+\shot{15}{Chatbot : question dont la réponse n'est pas dans le cours chargé, l'assistant refuse de répondre}
+\shot{41}{Chatbot : refus sur la question \og c'est quoi GAN ? \fg{}, sujet absent de l'article BERT}
+
+\section{Résumés}
+L'onglet \emph{Résumé} propose les trois niveaux. Le niveau \emph{court} donne un paragraphe (figure~\ref{fig:cap03}), le niveau \emph{détaillé} un texte organisé par chapitres ou par parties (figures~\ref{fig:cap04} et~\ref{fig:cap47}). Un message de progression s'affiche pendant le calcul.
+
+\shot{03}{Résumé de niveau court du cours d'exemple}
+\shot{04}{Résumé détaillé du cours d'exemple, organisé par chapitres}
+\shot{38}{Résumé de l'article BERT}
+\shot{47}{Résumé détaillé de l'article BERT : titre et introduction}
+
+\section{Quiz}
+L'onglet \emph{Quiz} permet de choisir la difficulté et le nombre de questions. Après les réponses, le bouton \emph{Corriger} affiche le score et une explication pour chaque question (figures~\ref{fig:cap18} et~\ref{fig:cap19}). Lorsque des questions sont refusées par la vérification, un message l'indique (figure~\ref{fig:cap22}).
+
+\shot{18}{Quiz de niveau facile (4 questions) sur le cours d'exemple}
+\shot{19}{Correction automatique : score de 4 sur 4 avec une explication par question}
+\shot{22}{Quiz de niveau moyen : 7 questions demandées, 6 valides, 3 refusées par la vérification}
+\shot{30}{Quiz de niveau difficile sur le cours d'exemple}
+\shot{32}{Quiz difficile corrigé : score de 7 sur 7}
+\shot{49}{Quiz de niveau facile sur l'article BERT}
+
+\section{API}
+Toutes ces fonctions sont aussi accessibles directement par l'API. La page \route{/docs}, générée automatiquement, liste les routes et permet de les tester depuis le navigateur (figure~\ref{fig:cap24}). Les figures~\ref{fig:cap14},~\ref{fig:cap21} et~\ref{fig:cap11} montrent des réponses JSON de \route{/ask}, \route{/quiz} et \route{/summary}.
+
+\shot{24}{Documentation automatique de l'API (\route{/docs}) : routes \route{/}, \route{/status}, \route{/upload}, \route{/ask}, \route{/summary} et \route{/quiz}}
+\shot{14}{API \route{/ask} : réponse JSON avec la réponse et les passages sources}
+\shot{21}{API \route{/quiz} : réponse JSON (questions, choix A à D, bonne réponse, explication, page)}
+\shot{11}{API \route{/summary} : réponse pour le mode détaillé}
+
+% =====================================================================
+%  9. DIFFICULTÉS ET LIMITES
+% =====================================================================
+\chapter{Difficultés rencontrées et limites}
+\label{chap:limites}
+
+\section{Difficultés rencontrées et solutions}
+\begin{itemize}
+  \item \textbf{Coupure des requêtes longues.} Le tunnel Cloudflare coupe les requêtes d'environ 100 secondes, alors qu'un résumé détaillé est plus long. \emph{Solution} : calcul en arrière-plan et sondage régulier du statut (section~\ref{sec:api}).
+  \item \textbf{Sorties du LLM mal formatées.} Le LLM renvoie parfois un JSON invalide ou ajoute du Markdown. \emph{Solution} : nettoyage du texte, contrôle strict du format et nouveaux essais (jusqu'à quatre).
+  \item \textbf{Questions hors sujet.} Un LLM répond volontiers même sans information. \emph{Solution} : seuil de similarité calculé pour chaque cours, qui coupe la réponse avant même d'appeler le LLM.
+  \item \textbf{Texte parasite dans les PDF.} Les numéros de page et les en-têtes répétés faussent la recherche. \emph{Solution} : nettoyage automatique à la lecture.
+  \item \textbf{Très gros PDF.} Le manuel de 397 pages est lent à lire avec pypdf. \emph{Solution} : PyMuPDF, beaucoup plus rapide.
+  \item \textbf{Erreur de GPU.} Lors d'une génération de résumé détaillé, l'erreur \og Tensor on device cuda:0 is not on the expected device meta \fg{} est apparue (figure~\ref{fig:cap43}). Elle concerne le placement du modèle sur le GPU. Après le redémarrage de la session Colab, les résumés détaillés se sont exécutés normalement (figures~\ref{fig:cap47} et~\ref{fig:cap48}).
+\end{itemize}
+
+\shot{43}{Erreur rencontrée lors d'un résumé détaillé : \og Tensor on device cuda:0 is not on the expected device meta \fg{}}
+
+\section{Limites}
+\begin{itemize}
+  \item \textbf{Matériel} : le LLM et le reranker sont chargés sur le GPU ; il faut un GPU NVIDIA ou Google Colab.
+  \item \textbf{Lien temporaire} : le lien Cloudflare de Colab change à chaque exécution et disparaît quand la session s'arrête.
+  \item \textbf{Un seul cours à la fois} : l'état de l'application est gardé en mémoire globale ; elle n'est pas prévue pour plusieurs utilisateurs simultanés.
+  \item \textbf{PDF scannés} : sans OCR, un PDF fait d'images n'est pas lisible.
+  \item \textbf{Résumés de longs cours} : ils reposent sur un échantillon de 6, 12 ou 20 morceaux ; ils ne couvrent pas tout le document.
+  \item \textbf{Modèle de 3 milliards de paramètres} : il peut se tromper, et il vérifie ses propres questions de quiz.
+  \item \textbf{Évaluation} : le jeu de test est petit (36 questions écrites à la main), ROUGE ne mesure pas le sens, et l'évaluation humaine n'est pas encore faite.
+\end{itemize}
+
+% =====================================================================
+%  CONCLUSION
+% =====================================================================
+\chapter*{Conclusion et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion et perspectives}
+\markboth{Conclusion}{Conclusion}
+
+Ce projet a permis de construire un assistant pédagogique complet, gratuit et en français : chatbot RAG avec sources, résumés à trois niveaux, quiz corrigés, le tout accessible par une API et une interface web. Le système suit une architecture claire : lecture et découpage du cours, vecteurs et base FAISS, reclassement par un reranker, puis rédaction par un LLM, avec un refus automatique des questions hors sujet.
+
+L'évaluation montre que la \textbf{recherche est la partie la plus solide} : avec le reranker, le Recall@5 atteint 81,5\,\% et le MRR 0,761, et aucun cours n'est dégradé. Les \textbf{quiz} sont presque toujours bien formés (95,8\,\%), mais seulement 61,6\,\% des questions passent la vérification, et une relecture humaine reste utile. Les \textbf{résumés} sont corrects pour des documents courts, mais couvrent peu les très longs cours.
+
+\paragraph{Perspectives.}
+\begin{itemize}
+  \item Collecter les notes de plusieurs évaluateurs avec la grille de 1 à 5.
+  \item Utiliser un LLM plus grand, ou un second modèle pour vérifier les quiz.
+  \item Résumer \textbf{tout} le cours avec un résumé hiérarchique.
+  \item Combiner recherche par mots-clés et recherche par vecteurs, et ajouter l'OCR pour les PDF scannés.
+  \item Gérer plusieurs cours et plusieurs utilisateurs, et déployer sur un serveur stable plutôt que sur un tunnel temporaire.
+  \item Agrandir le jeu de test de la recherche pour des mesures plus fiables.
+\end{itemize}
+
+% =================================================================
+
+% =====================================================================
+% ANNEXES
+% =====================================================================
+\appendix
+
+\chapter{Installation et lancement}
+\label{annexe:install}
+
+\section{Sur Google Colab (recommandé)}
+\begin{enumerate}
+  \item Importer \fichier{notebooks/Assistant\_pedagogique\_RAG.ipynb} dans Google Colab.
+  \item Activer le GPU : \emph{Exécution $\to$ Modifier le type d'exécution $\to$ GPU}.
+  \item Exécuter les cellules dans l'ordre : étape 0 (importer les PDF), étapes 1 à 8 (installation, modèles, indexation), étape 10 (évaluation, facultative et longue), étapes 11 à 13 (API, interface, serveur), étape 14 (tunnel Cloudflare).
+  \item Ouvrir le lien affiché : \route{/ui} pour l'interface, \route{/docs} pour l'API.
+\end{enumerate}
+
+\section{Sur un ordinateur avec GPU NVIDIA}
+\begin{Verbatim}[frame=single,fontsize=\small,framerule=0.4pt,rulecolor=\color{brand}]
+git clone https://github.com/MalakSaidani26/assistant-pedagogique-rag.git
+cd assistant-pedagogique-rag
+python -m venv .venv
+.venv\Scripts\activate          # Windows  (Linux/Mac : source .venv/bin/activate)
+pip install -r requirements.txt
+jupyter notebook notebooks/Assistant_pedagogique_RAG.ipynb
+\end{Verbatim}
+Dans le notebook, sauter l'étape 0 (réservée à Colab) et l'étape 14 (inutile en local), puis ouvrir \texttt{http://127.0.0.1:8000/ui}.
+
+\chapter{Structure du dépôt}
+\begin{Verbatim}[frame=single,fontsize=\small,framerule=0.4pt,rulecolor=\color{brand}]
+assistant-pedagogique-rag/
+|-- README.md
+|-- requirements.txt
+|-- .gitignore
+|-- notebooks/
+|   `-- Assistant_pedagogique_RAG.ipynb
+|-- data/
+|   |-- sample_cours.txt
+|   `-- cours/                 (PDF et TXT des cours)
+`-- docs/
+    `-- rapport/
+        |-- rapport.tex
+        |-- rapport.pdf
+        `-- img/               (captures d'ecran)
+\end{Verbatim}
+
+
+
+\end{document}

@@ -1,0 +1,32 @@
+# Assistant pédagogique RAG - bibliothèques nécessaires
+# Installation : pip install -r requirements.txt
+# Python 3.10 ou plus récent. Un GPU NVIDIA (ou Google Colab) est recommandé.
+
+# --- Modèles et calcul ---
+torch>=2.1
+transformers>=4.40
+accelerate>=0.30
+sentence-transformers>=3.0
+numpy>=1.24
+pandas>=2.0
+
+# --- Recherche vectorielle ---
+faiss-cpu>=1.8
+
+# --- Lecture des cours (PDF / TXT) ---
+pymupdf>=1.24
+pypdf>=4.0
+
+# --- API et interface ---
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+requests>=2.31
+gradio>=4.30
+
+# --- Évaluation des résumés (ROUGE) ---
+rouge-score>=0.1.2
+
+# --- Pour lancer le notebook en local ---
+jupyter>=1.0
+ipykernel>=6.29

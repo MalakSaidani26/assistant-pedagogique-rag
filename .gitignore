@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+uploads/
+*.log
+cloudflared
+.ipynb_checkpoints/
+.pytest_cache/
+.env
+
+# Corpus telecharge par prepare_datasets.ipynb (non versionne)
+data/cours/*
+!data/cours/.gitkeep
+/cours/
+/notebooks/cours/
+
+# Fichiers temporaires LaTeX (le PDF du rapport, lui, est versionné)
+docs/rapport/*.aux
+docs/rapport/*.log
+docs/rapport/*.toc
+docs/rapport/*.lof
+docs/rapport/*.lot
+docs/rapport/*.out
+docs/rapport/*.synctex.gz
