@@ -400,5 +400,4 @@ Le notebook calcule la **moyenne par critère** quand plusieurs évaluateurs ré
 ## 👩‍💻 Auteur
 
 **Malak Saidani**
-Projet de **Traitement automatique du langage (NLP)** : Master DSSD
-Année universitaire **2026-2027**
+
