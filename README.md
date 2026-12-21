@@ -9,8 +9,7 @@ Un assistant qui aide un étudiant à **réviser un cours** (PDF ou TXT) :
 
 Tout fonctionne avec des **modèles gratuits** (aucune clé API) et en **français**, même quand le cours est en anglais.
 
-> 📄 Le rapport complet du projet se trouve ici : [`docs/rapport/rapport nlp.pdf`](docs/rapport/rapport nlp.pdf).
-
+📄 **Rapport du projet :** [Consulter le rapport complet (PDF)](docs/rapport/rapport%20nlp.pdf)
 ---
 
 ## 📑 Sommaire
